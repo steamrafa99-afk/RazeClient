@@ -16,3 +16,11 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
+
+// CoreTest é um programa simples (sem JUnit).
+tasks.named('test') { failOnNoDiscoveredTests = false }
+tasks.register('coreTest', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'CoreTest'
+}
+tasks.named('check') { dependsOn 'coreTest' }
