@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "razeclient",
+  "version": "${version}",
+  "name": "RazeClient",
+  "description": "Client standalone com ClickGUI e HUD.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.raze.client.RazeClient"] },
+  "mixins": ["razeclient.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*" },
+  "license": "All Rights Reserved"
+}

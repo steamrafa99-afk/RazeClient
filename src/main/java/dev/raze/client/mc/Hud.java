@@ -1,0 +1,106 @@
+package dev.raze.client.mc;
+
+import dev.raze.client.RazeClient;
+import dev.raze.client.core.Module;
+import dev.raze.client.core.Themes;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.ItemStack;
+
+public final class Hud {
+    public static void render(DrawContext g) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.options.hudHidden) return;
+        Features.pollMouse(mc);
+        if (mc.currentScreen instanceof HudEditor) return;
+        for (Module m : RazeClient.MODULES.all) if (m.hasHud && m.enabled) draw(g, mc, m, false);
+    }
+
+    /** Desenha um elemento e devolve {largura, altura} sem escala. No editor mostra um exemplo se estiver vazio. */
+    static int[] draw(DrawContext g, MinecraftClient mc, Module m, boolean preview) {
+        g.getMatrices().push();
+        g.getMatrices().translate((float) m.x, (float) m.y, 0);
+        g.getMatrices().scale((float) m.scale, (float) m.scale, 1);
+        int[] size = content(g, mc, m.id);
+        if (size == null) size = preview ? lines(g, mc, List.of(m.name)) : new int[] { 0, 0 };
+        g.getMatrices().pop();
+        return size;
+    }
+
+    private static int[] content(DrawContext g, MinecraftClient mc, String id) {
+        long now = System.currentTimeMillis();
+        switch (id) {
+            case "fps": return lines(g, mc, List.of(mc.getCurrentFps() + " FPS"));
+            case "cps": return lines(g, mc, List.of(Features.LEFT.get(now) + " | " + Features.RIGHT.get(now) + " CPS"));
+            case "clock": return lines(g, mc, List.of(String.format("%tR", LocalTime.now())));
+            case "coords": return lines(g, mc, List.of(String.format("XYZ %.0f %.0f %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ())));
+            case "memory": {
+                Runtime r = Runtime.getRuntime();
+                return lines(g, mc, List.of(((r.totalMemory() - r.freeMemory()) >> 20) + " / " + (r.maxMemory() >> 20) + " MB"));
+            }
+            case "ping": {
+                PlayerListEntry e = mc.getNetworkHandler() == null ? null : mc.getNetworkHandler().getPlayerListEntry(mc.player.getUuid());
+                return e == null ? null : lines(g, mc, List.of(e.getLatency() + " ms"));
+            }
+            case "potions": {
+                List<String> out = new ArrayList<>();
+                for (StatusEffectInstance e : mc.player.getStatusEffects()) {
+                    String time = e.isInfinite() ? "∞" : String.format("%d:%02d", e.getDuration() / 1200, e.getDuration() / 20 % 60);
+                    out.add(e.getEffectType().value().getName().getString() + " " + (e.getAmplifier() + 1) + "  " + time);
+                }
+                return out.isEmpty() ? null : lines(g, mc, out);
+            }
+            case "combo": return Features.combo < 2 || now - Features.lastAttack > 3000 ? null : lines(g, mc, List.of(Features.combo + " combo"));
+            case "target": {
+                if (Features.target == null) return null;
+                return lines(g, mc, List.of(Features.target.getName().getString(),
+                    String.format("Vida %.1f / %.0f", Features.target.getHealth(), Features.target.getMaxHealth()),
+                    String.format("Alcance %.2f", Features.reach)));
+            }
+            case "armor": {
+                List<ItemStack> pieces = new ArrayList<>();
+                for (ItemStack s : mc.player.getArmorItems()) if (!s.isEmpty()) pieces.add(0, s);
+                if (pieces.isEmpty()) return null;
+                int y = 0;
+                for (ItemStack s : pieces) {
+                    g.drawItem(s, 0, y);
+                    if (s.getMaxDamage() > 0) g.drawText(mc.textRenderer, String.valueOf(s.getMaxDamage() - s.getDamage()), 19, y + 4, text(), RazeClient.CONFIG.look.shadows);
+                    y += 17;
+                }
+                return new int[] { 46, y };
+            }
+            case "keystrokes": {
+                box(g, mc, "W", 21, 0, 19, mc.options.forwardKey.isPressed());
+                box(g, mc, "A", 0, 21, 19, mc.options.leftKey.isPressed());
+                box(g, mc, "S", 21, 21, 19, mc.options.backKey.isPressed());
+                box(g, mc, "D", 42, 21, 19, mc.options.rightKey.isPressed());
+                box(g, mc, "LMB", 0, 42, 30, mc.options.attackKey.isPressed());
+                box(g, mc, "RMB", 31, 42, 30, mc.options.useKey.isPressed());
+                return new int[] { 61, 61 };
+            }
+            default: return null;
+        }
+    }
+
+    private static int text() { return 0xFF000000 | RazeClient.CONFIG.look.current().text(); }
+    private static int background() {
+        Themes.Look l = RazeClient.CONFIG.look;
+        return ((int) (l.opacity * 150) << 24) | l.current().background();
+    }
+    private static int[] lines(DrawContext g, MinecraftClient mc, List<String> lines) {
+        int w = 0;
+        for (String s : lines) w = Math.max(w, mc.textRenderer.getWidth(s));
+        g.fill(0, 0, w + 6, lines.size() * 10 + 2, background());
+        for (int i = 0; i < lines.size(); i++) g.drawText(mc.textRenderer, lines.get(i), 3, 2 + i * 10, text(), RazeClient.CONFIG.look.shadows);
+        return new int[] { w + 6, lines.size() * 10 + 2 };
+    }
+    private static void box(DrawContext g, MinecraftClient mc, String label, int x, int y, int w, boolean down) {
+        g.fill(x, y, x + w, y + 19, down ? 0xC0000000 | RazeClient.CONFIG.look.accentColor() : background());
+        g.drawText(mc.textRenderer, label, x + (w - mc.textRenderer.getWidth(label)) / 2, y + 6, text(), RazeClient.CONFIG.look.shadows);
+    }
+}
