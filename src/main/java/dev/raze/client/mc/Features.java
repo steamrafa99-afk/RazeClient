@@ -1,7 +1,11 @@
 package dev.raze.client.mc;
 
 import dev.raze.client.RazeClient;
+import dev.raze.client.core.AdaptiveQuality;
 import dev.raze.client.core.CpsCounter;
+import dev.raze.client.core.FrameStats;
+import dev.raze.client.core.ParticleBudget;
+import dev.raze.client.core.Presets;
 import dev.raze.client.core.Module;
 import java.util.HashSet;
 import java.util.Set;
@@ -9,6 +13,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -22,6 +29,11 @@ import org.lwjgl.glfw.GLFW;
 
 public final class Features {
     public static final CpsCounter LEFT = new CpsCounter(), RIGHT = new CpsCounter();
+    public static final FrameStats FRAMES = new FrameStats();
+    public static final AdaptiveQuality QUALITY = new AdaptiveQuality();
+    private static final ParticleBudget BUDGET = new ParticleBudget();
+    private static int ticks, entitiesCounting;
+    static int entitiesDrawn;
     static LivingEntity target;
     static long lastAttack;
     static int combo;
@@ -44,7 +56,49 @@ public final class Features {
         rightDown = r;
     }
 
+    /** Início de um novo quadro. */
+    static void frame() {
+        FRAMES.frame(System.nanoTime());
+        entitiesDrawn = entitiesCounting;
+        entitiesCounting = 0;
+    }
+
+    public static boolean allowParticle(ParticleEffect effect) {
+        if (!RazeClient.on("particlecontrol") && !RazeClient.on("smartfps")) return true;
+        ParticleType<?> type = effect.getType();
+        if (type == ParticleTypes.TOTEM_OF_UNDYING) return true;
+        ParticleBudget.Kind kind = type == ParticleTypes.EXPLOSION ? ParticleBudget.Kind.EXPLOSION
+            : type == ParticleTypes.EXPLOSION_EMITTER ? ParticleBudget.Kind.EXPLOSION_EMITTER
+            : type == ParticleTypes.SMOKE || type == ParticleTypes.LARGE_SMOKE || type == ParticleTypes.POOF ? ParticleBudget.Kind.SMOKE
+            : ParticleBudget.Kind.NORMAL;
+        boolean manual = RazeClient.on("particlecontrol");
+        double density = (manual ? RazeClient.value("particlecontrol", "Densidade") / 100 : 1) * QUALITY.quality();
+        return BUDGET.allow(kind, density,
+            manual ? (int) RazeClient.value("particlecontrol", "Max por tick") : Integer.MAX_VALUE,
+            manual ? (int) RazeClient.value("particlecontrol", "Explosoes") : 0,
+            manual && RazeClient.value("particlecontrol", "Ocultar fumaca") != 0);
+    }
+
+    /** Só decoração é cortada; jogadores, cristais e itens nunca. */
+    public static boolean allowEntity(Entity entity, double x, double y, double z) {
+        if (!RazeClient.on("entityculling")) return true;
+        EntityType<?> type = entity.getType();
+        int group = type == EntityType.EXPERIENCE_ORB ? 0 : type == EntityType.ARMOR_STAND ? 1
+            : type == EntityType.ITEM_FRAME || type == EntityType.GLOW_ITEM_FRAME ? 2 : type == EntityType.PAINTING ? 3 : -1;
+        if (group < 0) return true;
+        double max = RazeClient.value("entityculling", Presets.CULLED[group]) * QUALITY.quality();
+        return entity.squaredDistanceTo(x, y, z) <= max * max;
+    }
+
+    public static void countEntity() { entitiesCounting++; }
+
     public static void tick(MinecraftClient mc) {
+        BUDGET.tick();
+        if (!RazeClient.on("smartfps") || mc.player == null) QUALITY.reset();
+        else if (++ticks % 20 == 0 && mc.currentScreen == null && mc.isWindowFocused()) {
+            // o limitador de FPS do jogo não pode ser confundido com queda de desempenho
+            QUALITY.update(mc.getCurrentFps(), Math.min(RazeClient.value("smartfps", "Alvo FPS"), mc.options.getMaxFps().getValue() - 5));
+        }
         if (mc.player == null) { target = null; combo = 0; addedNightVision = false; return; }
         keybinds(mc);
 

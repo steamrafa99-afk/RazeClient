@@ -5,6 +5,9 @@ import dev.raze.client.core.Module;
 import dev.raze.client.core.Themes;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
 import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -17,9 +20,16 @@ public final class Hud {
     public static void render(DrawContext g) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.hudHidden) return;
+        Features.frame();
         Features.pollMouse(mc);
         if (mc.currentScreen instanceof HudEditor) return;
         for (Module m : RazeClient.MODULES.all) if (m.hasHud && m.enabled) draw(g, mc, m, false);
+        if (RazeClient.on("memoryalert")) {
+            Runtime r = Runtime.getRuntime();
+            long used = (r.totalMemory() - r.freeMemory()) * 100 / r.maxMemory();
+            if (used >= RazeClient.value("memoryalert", "Limite %")) g.drawCenteredTextWithShadow(mc.textRenderer,
+                "Memória em " + used + "%", mc.getWindow().getScaledWindowWidth() / 2, 4, 0xFFFF5555);
+        }
     }
 
     /** Desenha um elemento e devolve {largura, altura} sem escala. No editor mostra um exemplo se estiver vazio. */
@@ -33,13 +43,25 @@ public final class Hud {
         return size;
     }
 
+    private record Cached(long at, List<String> lines) {}
+    private static final Map<String, Cached> CACHE = new HashMap<>();
+
+    private static List<String> cached(String id, long now, Supplier<List<String>> source) {
+        Cached c = CACHE.get(id);
+        if (c == null || now - c.at >= 100) CACHE.put(id, c = new Cached(now, source.get()));
+        return c.lines;
+    }
+
     private static int[] content(DrawContext g, MinecraftClient mc, String id) {
         long now = System.currentTimeMillis();
         switch (id) {
-            case "fps": return lines(g, mc, List.of(mc.getCurrentFps() + " FPS"));
+            case "fps": return lines(g, mc, cached(id, now, () -> List.of(mc.getCurrentFps() + " FPS")));
+            case "frametime": return lines(g, mc, cached(id, now, () -> List.of(
+                String.format("%.1f ms  média %.0f FPS", Features.FRAMES.frameMs, Features.FRAMES.averageFps),
+                String.format("1%% %.0f  0.1%% %.0f  travadas %d", Features.FRAMES.low1, Features.FRAMES.low01, Features.FRAMES.stutters))));
             case "cps": return lines(g, mc, List.of(Features.LEFT.get(now) + " | " + Features.RIGHT.get(now) + " CPS"));
-            case "clock": return lines(g, mc, List.of(String.format("%tR", LocalTime.now())));
-            case "coords": return lines(g, mc, List.of(String.format("XYZ %.0f %.0f %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ())));
+            case "clock": return lines(g, mc, cached(id, now, () -> List.of(String.format("%tR", LocalTime.now()))));
+            case "coords": return lines(g, mc, cached(id, now, () -> List.of(String.format("XYZ %.0f %.0f %.0f", mc.player.getX(), mc.player.getY(), mc.player.getZ()))));
             case "memory": {
                 Runtime r = Runtime.getRuntime();
                 return lines(g, mc, List.of(((r.totalMemory() - r.freeMemory()) >> 20) + " / " + (r.maxMemory() >> 20) + " MB"));

@@ -11,7 +11,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: RazeClient-1.21.11
-          path: build/libs/RazeClient-1.21.11-0.1.0.jar
+          path: build/libs/RazeClient-1.21.11-0.2.0.jar
       - name: Abrir o jogo (teste de inicialização)
         env:
           ALSOFT_DRIVERS: 'null'
@@ -22,3 +22,15 @@ jobs:
           if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" run.log; then echo "::error::o jogo falhou ao iniciar"; exit 1; fi
           grep -q "Sound engine started" run.log || { tail -40 run.log; echo "::error::o jogo nao chegou ao menu"; exit 1; }
           echo "TESTE DE INICIALIZACAO OK"
+      - name: Abrir o jogo com Sodium
+        continue-on-error: true
+        env:
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          V=mc1.21.11-0.8.0-fabric
+          echo "Sodium $V"
+          timeout 420 xvfb-run -a ./gradlew runClient -PsodiumVersion="$V" > sodium.log 2>&1 || true
+          grep -nE "sodium [0-9]|Mixin apply|InvalidInjection|Crash|What went wrong" sodium.log | head -30
+          if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" sodium.log; then echo "SODIUM FALHOU"; exit 1; fi
+          grep -q "Sound engine started" sodium.log || { tail -30 sodium.log; echo "SODIUM FALHOU"; exit 1; }
+          echo "SODIUM OK"

@@ -23,3 +23,8 @@ Freelook, Motion Blur, Custom Crosshair/Sky, Clear Water, Item Physics, Trails,
 Session Stats, Nick Hider, Chat, Screenshots, Waypoints, Shulker Preview, Main Menu, Frame Time,
 1% Low, Particle Optimization; Fit/Center/resolução; ViewModel por tipo de item; fontes,
 backgrounds e edição livre de cores.
+
+## Desempenho (0.2.0)
+ClickGUI > CONFIG > Performance Center: métricas e presets. Particle Control, Entity Culling (só decoração),
+Smart FPS, Memory Alert, HUD Frame Time e cache dos textos do HUD. Nada altera as opções do Minecraft
+nem esconde jogadores, cristais ou itens. **Ganho de FPS não foi medido.**

@@ -38,6 +38,18 @@ public final class Modules {
         hud("combo", "Combo Counter", "Ataques seguidos sem levar dano.", 90, 80);
         hud("target", "Target HUD", "Vida e distância do último alvo.", 90, 100);
 
+        add("particlecontrol", "Particle Control", Category.PERFORMANCE, "Limita partículas. Totens sempre aparecem.").with(
+            Setting.number("Densidade", 100, 10, 100, 10), Setting.number("Max por tick", 600, 50, 2000, 50),
+            Setting.mode("Explosoes", "Todas", "Reduzidas", "Nenhuma"), Setting.bool("Ocultar fumaca", false));
+        add("entityculling", "Entity Culling", Category.PERFORMANCE, "Não desenha decoração distante. Jogadores, cristais e itens ficam.").with(
+            Setting.number("Orbes de XP", 128, 8, 128, 8), Setting.number("Suportes de armadura", 128, 8, 128, 8),
+            Setting.number("Molduras", 128, 8, 128, 8), Setting.number("Quadros", 128, 8, 128, 8));
+        add("smartfps", "Smart FPS", Category.PERFORMANCE, "Reduz efeitos quando o FPS cai abaixo do alvo.")
+            .with(Setting.number("Alvo FPS", 120, 30, 360, 5));
+        add("memoryalert", "Memory Alert", Category.PERFORMANCE, "Avisa quando a memória do jogo passa do limite.")
+            .with(Setting.number("Limite %", 90, 60, 98, 2));
+        hud("frametime", "Frame Time", "Tempo de quadro, 1% low e travadas.", 90, 140);
+
         add("togglesprint", "Toggle Sprint", Category.UTILITY, "Mantém a corrida ativada.");
     }
 

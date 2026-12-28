@@ -44,6 +44,37 @@ public class CoreTest {
         CpsCounter cps = new CpsCounter();
         cps.click(0); cps.click(500);
         check(cps.get(999) == 2 && cps.get(1000) == 1 && cps.get(2000) == 0, "cps");
+        Modules m = new Modules();
+        check(Presets.current(m).equals("Desligado"), "padrão sem otimização");
+        for (Presets.Preset p : Presets.ALL) { Presets.apply(p, m); check(Presets.current(m).equals(p.name()), "preset " + p.name()); }
+        m.get("particlecontrol").setting("Densidade").set(70);
+        check(Presets.current(m).equals("Custom"), "custom");
+
+        ParticleBudget b = new ParticleBudget();
+        int made = 0;
+        for (int i = 0; i < 100; i++) if (b.allow(ParticleBudget.Kind.NORMAL, 0.3, 1000, 0, false)) made++;
+        check(made >= 29 && made <= 31, "densidade " + made);
+        b.tick();
+        made = 0;
+        for (int i = 0; i < 100; i++) if (b.allow(ParticleBudget.Kind.NORMAL, 1, 40, 0, false)) made++;
+        check(made == 40, "limite por tick");
+        b.tick();
+        check(!b.allow(ParticleBudget.Kind.EXPLOSION, 1, 40, 2, false) && !b.allow(ParticleBudget.Kind.SMOKE, 1, 40, 0, true), "ocultar");
+
+        AdaptiveQuality q = new AdaptiveQuality();
+        for (int i = 0; i < 30; i++) q.update(50, 120);
+        check(Math.abs(q.quality() - 0.2) < 1e-9, "piso");
+        q.update(200, 120); q.update(200, 120);
+        check(Math.abs(q.quality() - 0.2) < 1e-9, "só sobe após estabilizar");
+        for (int i = 0; i < 40; i++) q.update(200, 120);
+        check(q.quality() == 1, "recupera");
+
+        FrameStats f = new FrameStats();
+        long t = 1;
+        f.frame(t);
+        for (int i = 0; i < 1000; i++) f.frame(t += i % 100 == 0 ? 50_000_000L : 5_000_000L);
+        f.compute();
+        check(Math.abs(f.low1 - 20) < 0.5 && f.averageFps > 180 && f.stutters == 10, "frame stats " + f.low1 + " " + f.stutters);
         System.out.println("CoreTest OK");
     }
     interface Action { void run() throws Exception; }
