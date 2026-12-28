@@ -12,3 +12,13 @@ jobs:
         with:
           name: RazeClient-1.21.1
           path: build/libs/RazeClient-1.21.1-0.1.0.jar
+      - name: Abrir o jogo (teste de inicialização)
+        env:
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          timeout 420 xvfb-run -a ./gradlew runClient > run.log 2>&1 || true
+          grep -nE "razeclient|Sound engine started|Mixin|Exception|Crash|ERROR" run.log | head -60
+          if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" run.log; then echo "::error::o jogo falhou ao iniciar"; exit 1; fi
+          grep -q "Sound engine started" run.log || { tail -40 run.log; echo "::error::o jogo nao chegou ao menu"; exit 1; }
+          echo "TESTE DE INICIALIZACAO OK"
