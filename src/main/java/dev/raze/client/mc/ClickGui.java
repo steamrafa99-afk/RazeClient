@@ -90,6 +90,7 @@ public final class ClickGui extends Screen {
                 y = row(g, x, y, "Escala: " + Math.round(l.scale * 100) + "%", false, d -> { l.scale += d == 1 ? -0.1 : 0.1; l.sanitize(); }, "Tamanho da ClickGUI");
                 y = row(g, x, y, "Sombras: " + (l.shadows ? "Sim" : "Não"), false, d -> l.shadows = !l.shadows, "Sombra nos textos");
                 y = row(g, x, y, "HUD Editor", false, d -> client.setScreen(new HudEditor()), "Mover e redimensionar o HUD");
+                y = row(g, x, y, "Performance Center", false, d -> client.setScreen(new PerformanceScreen()), "FPS, frame time e presets");
                 row(g, x, y, "Perfis: " + RazeClient.CONFIG.profile(), false, d -> client.setScreen(new ProfilesScreen()), "Perfis e temas");
             }
         }

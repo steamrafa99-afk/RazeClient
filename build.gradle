@@ -1,6 +1,6 @@
 plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
 
-version = '0.1.0'
+version = '0.2.0'
 base { archivesName = 'RazeClient-1.21.1' }
 
 dependencies {
@@ -15,4 +15,10 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+// Opcional, só para o teste: ./gradlew runClient -PsodiumVersion=...
+if (project.hasProperty('sodiumVersion')) {
+    repositories { maven { url = 'https://api.modrinth.com/maven' } }
+    dependencies { modLocalRuntime "maven.modrinth:sodium:${project.property('sodiumVersion')}" }
 }
