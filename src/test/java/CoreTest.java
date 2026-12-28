@@ -75,6 +75,9 @@ public class CoreTest {
         for (int i = 0; i < 1000; i++) f.frame(t += i % 100 == 0 ? 50_000_000L : 5_000_000L);
         f.compute();
         check(Math.abs(f.low1 - 20) < 0.5 && f.averageFps > 180 && f.stutters == 10, "frame stats " + f.low1 + " " + f.stutters);
+        Themes.Look look = new Themes.Look();
+        look.blur = 99; look.spacing = 0; look.animationSpeed = -1; look.sanitize();
+        check(look.blur == 10 && look.spacing == 2 && look.animationSpeed == 0, "limites visuais");
         System.out.println("CoreTest OK");
     }
     interface Action { void run() throws Exception; }
