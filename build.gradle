@@ -1,6 +1,6 @@
 plugins { id 'fabric-loom' version '1.10-SNAPSHOT' }
 
-version = '0.2.0'
+version = '0.3.0'
 base { archivesName = 'RazeClient-1.21.1' }
 
 dependencies {

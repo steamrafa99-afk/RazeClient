@@ -11,16 +11,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: RazeClient-1.21.1
-          path: build/libs/RazeClient-1.21.1-0.2.0.jar
-      - name: Abrir o jogo (teste de inicialização)
+          path: build/libs/RazeClient-1.21.1-0.3.0.jar
+      - name: Abrir o jogo e a ClickGUI (teste)
         env:
           ALSOFT_DRIVERS: 'null'
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
-          timeout 420 xvfb-run -a ./gradlew runClient > run.log 2>&1 || true
-          grep -nE "razeclient|Sound engine started|Mixin|Exception|Crash|ERROR" run.log | head -60
-          if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" run.log; then echo "::error::o jogo falhou ao iniciar"; exit 1; fi
-          grep -q "Sound engine started" run.log || { tail -40 run.log; echo "::error::o jogo nao chegou ao menu"; exit 1; }
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick >/dev/null
+          cp -r src /tmp/src.orig
+          python3 .github/shot.py
+          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" bash .github/shot.sh || true
+          rm -rf src && mv /tmp/src.orig src
+          grep -nE "razeclient|RAZE_|Mixin apply|InvalidInjection|Crash" run.log | head -30
+          if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" run.log; then grep -B5 -A40 -E "Exception" run.log | head -80; echo "::error::o jogo falhou"; exit 1; fi
+          grep -q RAZE_GUI_OPEN run.log && test -f shot.png || { tail -40 run.log; echo "::error::a ClickGUI nao abriu"; exit 1; }
+          convert shot.png -resize 960x -strip -colors 128 small.png
+          echo SHOT_BEGIN; base64 -w 4000 small.png; echo SHOT_END
           echo "TESTE DE INICIALIZACAO OK"
       - name: Abrir o jogo com Sodium
         continue-on-error: true

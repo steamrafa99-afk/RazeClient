@@ -21,8 +21,13 @@ public final class Themes {
         public int theme = 0, style = 0, accent = -1; // accent -1 = o do tema
         public double opacity = 0.9, scale = 1;
         public boolean shadows = true;
+        public int blur = 5, spacing = 4, animationSpeed = 1, font = 0;
 
         public void sanitize() {
+            blur = Math.max(0, Math.min(10, blur));
+            spacing = Math.max(2, Math.min(16, spacing));
+            animationSpeed = Math.max(0, Math.min(3, animationSpeed));
+            font = Math.floorMod(font, 2);
             theme = Math.floorMod(theme, ALL.length);
             style = Math.floorMod(style, STYLES.length);
             accent = accent < 0 ? -1 : accent & 0xFFFFFF;
