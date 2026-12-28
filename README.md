@@ -1,6 +1,6 @@
-# RazeClient 0.1.0 (1.21.1, Fabric)
+# RazeClient 0.1.0 (1.21.11, Fabric)
 
-**Estado: ainda não compilado contra o Minecraft nem testado no jogo.** Só `core/` foi testado.
+**Estado: compilado no GitHub Actions. Recursos dentro de um mundo ainda não testados.**
 
 ## Compilar
 - GitHub: envie o conteúdo desta pasta a um repositório; em Actions, abra a execução "build" e baixe o artefato.
@@ -18,7 +18,7 @@ Memória, Keystrokes, Armadura, Poções, Combo, Target HUD), HUD Editor, Toggle
 5 estilos, perfis JSON e .raze-theme.
 
 ## Não incluído
-Versão 1.21.11; Freelook, Motion Blur, Custom Crosshair/Sky, Clear Water, Item Physics, Trails,
+Freelook, Motion Blur, Custom Crosshair/Sky, Clear Water, Item Physics, Trails,
 1.7 Animations, Custom Swing, Shield, Hit Color, Hit Marker, Damage Numbers, Totem Counter,
 Session Stats, Nick Hider, Chat, Screenshots, Waypoints, Shulker Preview, Main Menu, Frame Time,
 1% Low, Particle Optimization; Fit/Center/resolução; ViewModel por tipo de item; fontes,

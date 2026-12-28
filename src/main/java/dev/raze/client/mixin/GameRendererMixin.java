@@ -15,16 +15,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public class GameRendererMixin {
     @Inject(method = "getFov", at = @At("RETURN"), cancellable = true)
-    private void raze$zoom(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Double> cir) {
+    private void raze$zoom(Camera camera, float tickDelta, boolean changingFov, CallbackInfoReturnable<Float> cir) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (changingFov && mc.currentScreen == null && RazeClient.on("zoom")
-                && InputUtil.isKeyPressed(mc.getWindow().getHandle(), GLFW.GLFW_KEY_C)) {
-            cir.setReturnValue(cir.getReturnValue() / RazeClient.value("zoom", "Fator"));
+                && InputUtil.isKeyPressed(mc.getWindow(), GLFW.GLFW_KEY_C)) {
+            cir.setReturnValue((float) (cir.getReturnValue() / RazeClient.value("zoom", "Fator")));
         }
     }
 
     @Inject(method = "getBasicProjectionMatrix", at = @At("RETURN"), cancellable = true)
-    private void raze$rescale(double fov, CallbackInfoReturnable<Matrix4f> cir) {
+    private void raze$rescale(float fov, CallbackInfoReturnable<Matrix4f> cir) {
         if (!RazeClient.on("rescale")) return;
         MinecraftClient mc = MinecraftClient.getInstance();
         double target = switch ((int) RazeClient.value("rescale", "Proporcao")) {

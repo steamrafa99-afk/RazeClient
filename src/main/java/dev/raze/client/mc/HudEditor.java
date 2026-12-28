@@ -4,8 +4,10 @@ import dev.raze.client.RazeClient;
 import dev.raze.client.core.Module;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -26,8 +28,12 @@ public final class HudEditor extends Screen {
                 if (!m.hasHud || !m.enabled) continue;
                 int[] s = Hud.draw(g, client, m, true);
                 sizes.put(m, s);
-                g.drawBorder((int) m.x - 1, (int) m.y - 1, (int) (s[0] * m.scale) + 2, (int) (s[1] * m.scale) + 2,
-                    0xFF000000 | RazeClient.CONFIG.look.accentColor());
+                int x1 = (int) m.x - 1, y1 = (int) m.y - 1, x2 = (int) (m.x + s[0] * m.scale) + 1, y2 = (int) (m.y + s[1] * m.scale) + 1;
+                int color = 0xFF000000 | RazeClient.CONFIG.look.accentColor();
+                g.fill(x1, y1, x2, y1 + 1, color);
+                g.fill(x1, y2 - 1, x2, y2, color);
+                g.fill(x1, y1, x1 + 1, y2, color);
+                g.fill(x2 - 1, y1, x2, y2, color);
             }
         }
         g.drawCenteredTextWithShadow(textRenderer, "Arraste | scroll: tamanho | botão direito: ocultar | R: restaurar | G: grade " + (grid ? "ligada" : "desligada"),
@@ -43,7 +49,9 @@ public final class HudEditor extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double x = click.x(), y = click.y();
+        int button = click.button();
         Module m = at(x, y);
         if (m == null) return false;
         if (button == 1) m.enabled = false;
@@ -51,7 +59,8 @@ public final class HudEditor extends Screen {
         return true;
     }
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+    public boolean mouseDragged(Click click, double dx, double dy) {
+        double x = click.x(), y = click.y();
         if (dragging == null) return false;
         double step = grid ? 4 : 1;
         dragging.x = Math.max(0, Math.min(width - 10, Math.round((x - grabX) / step) * step));
@@ -59,7 +68,7 @@ public final class HudEditor extends Screen {
         return true;
     }
     @Override
-    public boolean mouseReleased(double x, double y, int button) { dragging = null; return true; }
+    public boolean mouseReleased(Click click) { dragging = null; return true; }
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         Module m = at(x, y);
@@ -67,14 +76,17 @@ public final class HudEditor extends Screen {
         return true;
     }
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
         if (key == GLFW.GLFW_KEY_R) RazeClient.MODULES.all.forEach(Module::resetPosition);
         else if (key == GLFW.GLFW_KEY_G) grid = !grid;
-        else return super.keyPressed(key, scan, mods);
+        else return super.keyPressed(input);
         return true;
     }
     @Override
     public void close() { RazeClient.save(); client.setScreen(new ClickGui()); }
+    @Override
+    public void renderBackground(DrawContext g, int mouseX, int mouseY, float delta) { }
     @Override
     public boolean shouldPause() { return false; }
 }

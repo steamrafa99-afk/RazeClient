@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 
@@ -23,12 +24,12 @@ public final class Hud {
 
     /** Desenha um elemento e devolve {largura, altura} sem escala. No editor mostra um exemplo se estiver vazio. */
     static int[] draw(DrawContext g, MinecraftClient mc, Module m, boolean preview) {
-        g.getMatrices().push();
-        g.getMatrices().translate((float) m.x, (float) m.y, 0);
-        g.getMatrices().scale((float) m.scale, (float) m.scale, 1);
+        g.getMatrices().pushMatrix();
+        g.getMatrices().translate((float) m.x, (float) m.y);
+        g.getMatrices().scale((float) m.scale, (float) m.scale);
         int[] size = content(g, mc, m.id);
         if (size == null) size = preview ? lines(g, mc, List.of(m.name)) : new int[] { 0, 0 };
-        g.getMatrices().pop();
+        g.getMatrices().popMatrix();
         return size;
     }
 
@@ -64,7 +65,10 @@ public final class Hud {
             }
             case "armor": {
                 List<ItemStack> pieces = new ArrayList<>();
-                for (ItemStack s : mc.player.getArmorItems()) if (!s.isEmpty()) pieces.add(0, s);
+                for (EquipmentSlot slot : new EquipmentSlot[] { EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET }) {
+                    ItemStack s = mc.player.getEquippedStack(slot);
+                    if (!s.isEmpty()) pieces.add(s);
+                }
                 if (pieces.isEmpty()) return null;
                 int y = 0;
                 for (ItemStack s : pieces) {

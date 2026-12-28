@@ -6,8 +6,11 @@ import dev.raze.client.core.Setting;
 import dev.raze.client.core.Themes;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -50,9 +53,9 @@ public final class ClickGui extends Screen {
         int mx = (int) (mouseX / scale), my = (int) (mouseY / scale);
         double fade = Math.min(1, (System.currentTimeMillis() - opened) / 180.0);
         g.fill(0, 0, width, height, argb(0, 0.45 * fade));
-        g.getMatrices().push();
-        g.getMatrices().scale(scale, scale, 1);
-        g.getMatrices().translate(0, (float) ((1 - fade) * 12), 0);
+        g.getMatrices().pushMatrix();
+        g.getMatrices().scale(scale, scale);
+        g.getMatrices().translate(0, (float) ((1 - fade) * 12));
         rows.clear();
         text(g, "Buscar: " + search + "_", 8, 10, look().current().text());
 
@@ -74,7 +77,7 @@ public final class ClickGui extends Screen {
                     }, m.description);
                     if (expanded != m) continue;
                     for (Setting s : m.settings) y = row(g, x, y, "  " + s.name + ": " + s.display(), false, d -> s.cycle(d == 1 ? -1 : 1), "Esquerdo +, direito -");
-                    String key = binding == m ? "..." : m.key < 0 ? "nenhuma" : InputUtil.fromKeyCode(m.key, 0).getLocalizedText().getString();
+                    String key = binding == m ? "..." : m.key < 0 ? "nenhuma" : InputUtil.Type.KEYSYM.createFromCode(m.key).getLocalizedText().getString();
                     y = row(g, x, y, "  Tecla: " + key, false, d -> binding = m, "Clique e aperte uma tecla. Delete remove.");
                 }
             } else {
@@ -96,15 +99,15 @@ public final class ClickGui extends Screen {
         for (Row r : rows) {
             if (r.tooltip != null && mx >= r.x && mx < r.x + r.w && my >= r.y && my < r.y + r.h) {
                 int w = textRenderer.getWidth(r.tooltip) + 8;
-                g.getMatrices().push();
-                g.getMatrices().translate(0, 0, 400);
+                g.getMatrices().pushMatrix();
+                g.createNewRootLayer();
                 g.fill(mx + 8, my + 8, mx + 8 + w, my + 22, argb(look().current().background(), 1));
                 text(g, r.tooltip, mx + 12, my + 11, look().current().text());
-                g.getMatrices().pop();
+                g.getMatrices().popMatrix();
                 break;
             }
         }
-        g.getMatrices().pop();
+        g.getMatrices().popMatrix();
     }
 
     private void text(DrawContext g, String s, int x, int y, int rgb) { g.drawText(textRenderer, s, x, y, 0xFF000000 | rgb, look().shadows); }
@@ -119,7 +122,9 @@ public final class ClickGui extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x(), mouseY = click.y();
+        int button = click.button();
         double x = mouseX / look().scale, y = mouseY / look().scale;
         for (int i = 0; i < 6; i++) {
             if (x >= px[i] && x < px[i] + columnWidth() && y >= py[i] + scroll && y < py[i] + scroll + rowHeight() + 2) {
@@ -137,21 +142,23 @@ public final class ClickGui extends Screen {
         return false;
     }
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dx, double dy) {
+    public boolean mouseDragged(Click click, double dx, double dy) {
+        double mouseX = click.x(), mouseY = click.y();
         if (dragged < 0) return false;
         px[dragged] = (int) (mouseX / look().scale - grabX);
         py[dragged] = (int) (mouseY / look().scale - grabY);
         return true;
     }
     @Override
-    public boolean mouseReleased(double x, double y, int button) { dragged = -1; return true; }
+    public boolean mouseReleased(Click click) { dragged = -1; return true; }
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         scroll = Math.min(0, Math.max(-600, scroll + (int) (vertical * 20)));
         return true;
     }
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
         if (binding != null) {
             if (key != GLFW.GLFW_KEY_ESCAPE) binding.key = key == GLFW.GLFW_KEY_DELETE ? -1 : key;
             binding = null;
@@ -163,11 +170,12 @@ public final class ClickGui extends Screen {
             return true;
         }
         if (key == GLFW.GLFW_KEY_RIGHT_SHIFT) { close(); return true; }
-        return super.keyPressed(key, scan, mods);
+        return super.keyPressed(input);
     }
     @Override
-    public boolean charTyped(char c, int mods) {
-        if (binding == null && search.length() < 20 && c >= ' ') search += c;
+    public boolean charTyped(CharInput input) {
+        String c = input.asString();
+        if (binding == null && search.length() < 20 && input.isValidChar()) search += c;
         return true;
     }
     @Override

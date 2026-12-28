@@ -2,7 +2,7 @@ package dev.raze.client.mixin;
 
 import dev.raze.client.RazeClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HeldItemRendererMixin {
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void raze$before(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swing,
-            ItemStack item, float equip, MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+            ItemStack item, float equip, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         matrices.push();
         boolean main = hand == Hand.MAIN_HAND;
         if (!RazeClient.on("viewmodel") || RazeClient.value("viewmodel", main ? "Mao principal" : "Mao secundaria") == 0) return;
@@ -33,7 +33,7 @@ public class HeldItemRendererMixin {
 
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
     private void raze$after(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swing,
-            ItemStack item, float equip, MatrixStack matrices, VertexConsumerProvider vertices, int light, CallbackInfo ci) {
+            ItemStack item, float equip, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         matrices.pop();
     }
 }

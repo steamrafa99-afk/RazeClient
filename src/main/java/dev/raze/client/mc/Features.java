@@ -83,7 +83,7 @@ public final class Features {
     private static void keybinds(MinecraftClient mc) {
         for (Module m : RazeClient.MODULES.all) {
             if (m.key < 0) continue;
-            boolean down = InputUtil.isKeyPressed(mc.getWindow().getHandle(), m.key);
+            boolean down = InputUtil.isKeyPressed(mc.getWindow(), m.key);
             if (down && heldKeys.add(m.id) && mc.currentScreen == null) { m.enabled = !m.enabled; RazeClient.save(); }
             if (!down) heldKeys.remove(m.id);
         }
@@ -112,18 +112,18 @@ public final class Features {
 
     private static void burst(MinecraftClient mc, Entity at, SimpleParticleType type, int count, double speed) {
         for (int i = 0; i < count; i++) {
-            mc.world.addParticle(type, at.getX(), at.getY() + at.getHeight() / 2, at.getZ(),
+            mc.world.addParticleClient(type, at.getX(), at.getY() + at.getHeight() / 2, at.getZ(),
                 (Math.random() - 0.5) * speed, Math.random() * speed, (Math.random() - 0.5) * speed);
         }
     }
     private static void sound(MinecraftClient mc, Entity at, SoundEvent event, float pitch) {
-        mc.world.playSound(at.getX(), at.getY(), at.getZ(), event, SoundCategory.PLAYERS, 0.6f, pitch, false);
+        mc.world.playSoundClient(at.getX(), at.getY(), at.getZ(), event, SoundCategory.PLAYERS, 0.6f, pitch, false);
     }
 
     private static void killEffect(MinecraftClient mc, Entity at) {
         switch ((int) RazeClient.value("killeffect", "Efeito")) {
             case 0 -> { // coluna de luz com trovão
-                for (double h = 0; h < 8; h += 0.15) mc.world.addParticle(ParticleTypes.END_ROD,
+                for (double h = 0; h < 8; h += 0.15) mc.world.addParticleClient(ParticleTypes.END_ROD,
                     at.getX() + (Math.random() - 0.5) * 0.4, at.getY() + h, at.getZ() + (Math.random() - 0.5) * 0.4, 0, 0, 0);
                 sound(mc, at, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f);
             }
