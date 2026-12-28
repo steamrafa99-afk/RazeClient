@@ -28,7 +28,7 @@ public final class Hud {
             Runtime r = Runtime.getRuntime();
             long used = (r.totalMemory() - r.freeMemory()) * 100 / r.maxMemory();
             if (used >= RazeClient.value("memoryalert", "Limite %")) g.drawCenteredTextWithShadow(mc.textRenderer,
-                "Memória em " + used + "%", mc.getWindow().getScaledWindowWidth() / 2, 4, 0xFFFF5555);
+                "Memória em " + used + "%", g.getScaledWindowWidth() / 2, 4, 0xFFFF5555);
         }
     }
 
