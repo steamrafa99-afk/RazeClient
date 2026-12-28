@@ -22,8 +22,8 @@ public final class ClickGui extends Screen {
     private static boolean placed;
 
     /** direction: 0 = botão esquerdo, 1 = direito, 2 = meio. */
-    private interface Click { void run(int direction); }
-    private record Row(int x, int y, int w, int h, Click click, String tooltip) {}
+    private interface Action { void run(int direction); }
+    private record Row(int x, int y, int w, int h, Action action, String tooltip) {}
 
     private final List<Row> rows = new ArrayList<>();
     private final long opened = System.currentTimeMillis();
@@ -112,12 +112,12 @@ public final class ClickGui extends Screen {
 
     private void text(DrawContext g, String s, int x, int y, int rgb) { g.drawText(textRenderer, s, x, y, 0xFF000000 | rgb, look().shadows); }
 
-    private int row(DrawContext g, int x, int y, String label, boolean active, Click click, String tooltip) {
+    private int row(DrawContext g, int x, int y, String label, boolean active, Action action, String tooltip) {
         int w = columnWidth(), h = rowHeight();
         g.fill(x, y, x + w, y + h, argb(look().current().panel(), panelAlpha()));
         if (active) g.fill(x, y, x + (look().style == 4 ? 2 : w), y + h, argb(look().accentColor(), 0.75));
         text(g, textRenderer.trimToWidth(label, w - 8), x + 5, y + (h - 8) / 2 + 1, look().current().text());
-        rows.add(new Row(x, y, w, h, click, tooltip));
+        rows.add(new Row(x, y, w, h, action, tooltip));
         return y + h;
     }
 
@@ -134,7 +134,7 @@ public final class ClickGui extends Screen {
         }
         for (Row r : List.copyOf(rows)) {
             if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) {
-                r.click.run(button);
+                r.action.run(button);
                 RazeClient.save();
                 return true;
             }
