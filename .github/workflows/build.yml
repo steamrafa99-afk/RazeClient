@@ -27,7 +27,7 @@ jobs:
         env:
           ALSOFT_DRIVERS: 'null'
         run: |
-          V=$(curl -fsSG https://api.modrinth.com/v2/project/sodium/version --data-urlencode 'game_versions=["1.21.1"]' --data-urlencode 'loaders=["fabric"]' | jq -r '[.[]|select(.version_type=="release")][0].version_number')
+          V=mc1.21.1-0.6.13-fabric
           echo "Sodium $V"
           timeout 420 xvfb-run -a ./gradlew runClient -PsodiumVersion="$V" > sodium.log 2>&1 || true
           grep -nE "sodium [0-9]|Mixin apply|InvalidInjection|Crash|What went wrong" sodium.log | head -30
