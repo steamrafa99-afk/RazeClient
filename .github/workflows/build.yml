@@ -11,21 +11,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: RazeClient-1.21.11
-          path: build/libs/RazeClient-1.21.11-0.3.0.jar
+          path: build/libs/RazeClient-1.21.11-0.4.0.jar
       - name: Abrir o jogo e a ClickGUI (teste)
         env:
           ALSOFT_DRIVERS: 'null'
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick xdotool >/dev/null
           cp -r src /tmp/src.orig
           python3 .github/shot.py
-          timeout 420 xvfb-run -a -s "-screen 0 1280x720x24" bash .github/shot.sh || true
+          timeout 500 xvfb-run -a -s "-screen 0 1370x720x24" bash .github/shot.sh || true
           rm -rf src && mv /tmp/src.orig src
-          grep -nE "razeclient|RAZE_|Mixin apply|InvalidInjection|Crash" run.log | head -30
+          grep -nE "Exception|Unable to load font|Failed to load|Missing textur|Mixin apply|InvalidInjection|Crash" run.log | head -30
           if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" run.log; then grep -B5 -A40 -E "Exception" run.log | head -80; echo "::error::o jogo falhou"; exit 1; fi
-          grep -q RAZE_GUI_OPEN run.log && test -f shot.png || { tail -40 run.log; echo "::error::a ClickGUI nao abriu"; exit 1; }
-          convert shot.png -resize 960x -strip -colors 128 small.png
-          echo SHOT_BEGIN; base64 -w 4000 small.png; echo SHOT_END
+          cat ui.log
+          n=0; for f in run/screenshots/*.png; do n=$((n+1)); convert "$f" -quality 82 shot$n.jpg; echo SHOT_BEGIN $n; base64 -w 4000 shot$n.jpg; echo SHOT_END; done
+          grep -q "PASSOU" ui.log && ! grep -q "FALHOU" ui.log || { grep -E "Exception|ERROR" run.log | head -30; echo "::error::teste do menu falhou"; exit 1; }
           echo "TESTE DE INICIALIZACAO OK"
       - name: Abrir o jogo com Sodium
         continue-on-error: true

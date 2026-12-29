@@ -78,6 +78,13 @@ public class CoreTest {
         Themes.Look look = new Themes.Look();
         look.blur = 99; look.spacing = 0; look.animationSpeed = -1; look.sanitize();
         check(look.blur == 10 && look.spacing == 2 && look.animationSpeed == 0, "limites visuais");
+        Config favorites = new Config(Files.createTempDirectory("fav"), new Modules());
+        favorites.start();
+        favorites.modules.get("totemcounter").favorite = true;
+        favorites.save();
+        Config reloaded = new Config(favorites.themesDir().getParent(), new Modules());
+        reloaded.start();
+        check(reloaded.modules.get("totemcounter").favorite && !reloaded.modules.get("fps").favorite, "favoritos");
         System.out.println("CoreTest OK");
     }
     interface Action { void run() throws Exception; }

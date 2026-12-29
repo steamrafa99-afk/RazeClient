@@ -9,7 +9,7 @@ public final class Module {
     public final Category category;
     public final boolean hasHud;
     public final List<Setting> settings = new ArrayList<>();
-    public boolean enabled;
+    public boolean enabled, favorite;
     public int key = -1;              // tecla GLFW; -1 = nenhuma
     public double x, y, scale = 1;    // posição do elemento de HUD
     private final double homeX, homeY;
@@ -24,5 +24,5 @@ public final class Module {
         throw new IllegalArgumentException(id + " não tem a opção " + n);
     }
     public void resetPosition() { x = homeX; y = homeY; scale = 1; }
-    public void reset() { enabled = false; key = -1; resetPosition(); settings.forEach(Setting::reset); }
+    public void reset() { enabled = false; favorite = false; key = -1; resetPosition(); settings.forEach(Setting::reset); }
 }
