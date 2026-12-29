@@ -3,7 +3,8 @@ matchbox-window-manager -use_titlebar no &
 ./gradlew runClient --args="--width 1370 --height 720" > run.log 2>&1 &
 for i in $(seq 1 360); do grep -q RAZE_STATE run.log && break; sleep 1; done
 sleep 4
-xwininfo -root -tree | grep -i minecraft
+xwininfo -root -tree | head -30 | cut -c1-200
+xdotool getwindowfocus getwindowname
 click() { # id [botão]
   line=$(grep -F "RAZE_AT|$1|" run.log | tail -1)
   [ -z "$line" ] && { echo "FALHOU: não achei $1"; return; }
