@@ -1,7 +1,8 @@
 #!/bin/bash
 matchbox-window-manager -use_titlebar no &
 echo "DISPLAY=$DISPLAY"
-./gradlew --no-daemon runClient --args="--width 1370 --height 720" > run.log 2>&1 &
+# o Loom 1.14 cria uma tela virtual própria quando vê CI=true; o teste precisa da nossa
+env -u CI ./gradlew --no-daemon runClient --args="--width 1370 --height 720" > run.log 2>&1 &
 for i in $(seq 1 360); do grep -q RAZE_STATE run.log && break; sleep 1; done
 sleep 4
 xwininfo -root -tree | head -30 | cut -c1-200
