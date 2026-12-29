@@ -8,7 +8,10 @@ hook = """int[] ticks = { 0 };
                 for (String id : new String[] { "fps", "cps", "fullbright", "togglesprint" }) MODULES.get(id).enabled = true;
                 client.setScreen(new ClickGui());
             }
-            if (ticks[0] == 140 && client.currentScreen instanceof ClickGui) System.out.println("RAZE_GUI_OPEN");
+            if (ticks[0] == 140 && client.currentScreen instanceof ClickGui) {
+                net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory, client.getFramebuffer(), t -> {});
+                System.out.println("RAZE_GUI_OPEN");
+            }
         });
         CONFIG.start();"""
 assert 'CONFIG.start();' in s

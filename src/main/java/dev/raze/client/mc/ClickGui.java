@@ -137,7 +137,7 @@ public final class ClickGui extends Screen {
     private void configRows(DrawContext g, int x) {
         Themes.Look l = look();
         String[] themes = new String[Themes.ALL.length];
-        for (int i = 0; i < themes.length; i++) themes[i] = Themes.ALL[i].name();
+        for (int i = 0; i < themes.length; i++) themes[i] = Themes.ALL[i].name().replace("Raze ", "");
         int accent = 0;
         for (int i = 0; i < ACCENTS.length; i++) if (ACCENTS[i] == l.accent) accent = i;
         dropdown(g, x, "theme", "Tema", themes, l.theme, v -> { l.theme = v; l.accent = -1; });
@@ -152,7 +152,7 @@ public final class ClickGui extends Screen {
             f -> l.animationSpeed = (int) Math.round(f * 3));
         toggle(g, x, "shadows", "Sombras", l.shadows, () -> l.shadows = !l.shadows);
         row(g, x, "hud", "HUD Editor", false, 0, b -> client.setScreen(new HudEditor()), "Mover e redimensionar o HUD");
-        row(g, x, "perf", "Performance Center", false, 0, b -> client.setScreen(new PerformanceScreen()), "FPS, frame time e presets");
+        row(g, x, "perf", "Perf. Center", false, 0, b -> client.setScreen(new PerformanceScreen()), "FPS, frame time e presets");
         row(g, x, "profiles", "Perfis", false, 0, b -> client.setScreen(new ProfilesScreen()), "Perfil atual: " + RazeClient.CONFIG.profile());
     }
 
