@@ -86,9 +86,9 @@ public final class ClickGui extends MenuScreen {
             d.push();
             d.translate(x, top);
             d.scale(size / 9f);
-            d.text(s, null, 0, 0, argb, look().shadows);
+            d.text(s, null, 0, 0, argb, false);
             d.pop();
-        } else d.text(s, key, x, top + Math.round(size * 0.72f) - 7, argb, look().shadows);
+        } else d.text(s, key, x, top + Math.round(size * 0.72f) - 7, argb, false);
     }
     private String trim(String s, String key, int width) {
         if (textWidth(s, key) <= width) return s;
@@ -308,7 +308,7 @@ public final class ClickGui extends MenuScreen {
         text(String.format("%03d / %d ativos", active, total), "m11", 89, 156, col(0xD0D0D8, 1));
 
         String big = String.format("%03d", total);
-        text(big, "l130", designW - 76 - textWidth(big, "l130"), 58, col(0xFFFFFF, 0.13));
+        text(big, "l130", designW - 76 - textWidth(big, "l130"), 92, col(0xFFFFFF, 0.13));
 
         int sx = designW - 403;
         round(sx, 48, 280, 35, 17, col(0x0B0B10, 0.42));
@@ -336,7 +336,7 @@ public final class ClickGui extends MenuScreen {
         }
         int[] widths = new int[TABS.length];
         int total = 0;
-        for (int i = 0; i < TABS.length; i++) total += widths[i] = textWidth(TABS[i], "m13") + textWidth("" + counts[i], "m11") + 27;
+        for (int i = 0; i < TABS.length; i++) total += widths[i] = textWidth(TABS[i], "m13") + textWidth("" + counts[i], "m11") + 30;
         String[] tools = { "move", "gauge", "layers", "palette" };
         total += 18 + tools.length * 32;
         int x = (designW - total - 16) / 2, y = designH - 94;
@@ -356,7 +356,7 @@ public final class ClickGui extends MenuScreen {
             float h = ease("tab." + i, !sheetOpen && over(tx, y, w, 42) ? 1 : 0, 14);
             int color = inside ? 0x121216 : mix(0xC0C0CA, 0xFFFFFF, h);
             text(TABS[i], "m13", tx + 12, y + 17, col(color, 1));
-            text("" + counts[i], "m11", tx + 15 + textWidth(TABS[i], "m13"), y + 11, col(inside ? 0x6A6A74 : 0x7C7C86, 1));
+            text("" + counts[i], "m11", tx + 18 + textWidth(TABS[i], "m13"), y + 11, col(inside ? 0x6A6A74 : 0x7C7C86, 1));
             zone("tab:" + i, tx, y, w, 42, b -> selectTab(index));
             tx += w;
         }
@@ -486,7 +486,7 @@ public final class ClickGui extends MenuScreen {
         slider("spacing", "Espaçamento", "" + l.spacing, (l.spacing - 2) / 14.0, x, w, f -> l.spacing = (int) Math.round(2 + f * 14));
         slider("anim", "Animações", l.animationSpeed == 0 ? "desligadas" : l.animationSpeed + "x", l.animationSpeed / 3.0, x, w,
             f -> l.animationSpeed = (int) Math.round(f * 3));
-        toggle("shadows", "Sombra no texto", l.shadows, x, w, () -> l.shadows = !l.shadows);
+        toggle("shadows", "Sombra no texto do HUD", l.shadows, x, w, () -> l.shadows = !l.shadows);
     }
 
     private void toggle(String id, String label, boolean value, int x, int w, Runnable flip) {
