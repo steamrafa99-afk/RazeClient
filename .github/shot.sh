@@ -1,18 +1,18 @@
 #!/bin/bash
+matchbox-window-manager -use_titlebar no &
 ./gradlew runClient --args="--width 1370 --height 720" > run.log 2>&1 &
 for i in $(seq 1 360); do grep -q RAZE_STATE run.log && break; sleep 1; done
 sleep 4
-WIN=$(xdotool search --name Minecraft | tail -1)
-xdotool getwindowgeometry "$WIN"
+xwininfo -root -tree | grep -i minecraft
 click() { # id [botão]
   line=$(grep -F "RAZE_AT|$1|" run.log | tail -1)
   [ -z "$line" ] && { echo "FALHOU: não achei $1"; return; }
   IFS='|' read -r _ _ x y _ <<< "$line"
-  xdotool mousemove --window "$WIN" "$x" "$y"; sleep 0.4
+  xdotool mousemove "$x" "$y"; sleep 0.4
   xdotool mousedown ${2:-1}; sleep 0.15; xdotool mouseup ${2:-1}; sleep 1.5
 }
 expect() { if grep RAZE_STATE run.log | tail -1 | grep -qF -- "$1"; then echo "PASSOU: $2"; else echo "FALHOU: $2 ($1)"; fi; }
-shot() { xdotool mousemove --window "$WIN" 5 5; sleep 1; xdotool key F2; sleep 2; }
+shot() { xdotool mousemove 5 5; sleep 1; xdotool key F2; sleep 2; }
 {
   expect "tab=0" "menu abre na aba Todos"; shot
   click tab:1; expect "tab=1" "aba HUD"

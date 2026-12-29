@@ -16,7 +16,7 @@ jobs:
         env:
           ALSOFT_DRIVERS: 'null'
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick xdotool >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick xdotool matchbox-window-manager x11-utils >/dev/null
           cp -r src /tmp/src.orig
           python3 .github/shot.py
           timeout 500 xvfb-run -a -s "-screen 0 1370x720x24" bash .github/shot.sh || true
