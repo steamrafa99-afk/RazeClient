@@ -24,6 +24,8 @@ jobs:
           grep -nE "Exception|Unable to load font|Failed to load|Missing textur|Mixin apply|InvalidInjection|Crash" run.log | head -30
           if grep -qE "Mixin apply.*failed|InvalidInjectionException|MixinTransformerError|Minecraft has crashed|Game crashed" run.log; then grep -B5 -A40 -E "Exception" run.log | head -80; echo "::error::o jogo falhou"; exit 1; fi
           cat ui.log
+          echo "--- diagnostico"; grep -E "RAZE_STATE|RAZE_CLOSED" run.log | cut -c34- | uniq -c | head -30; grep -E "RAZE_AT" run.log | cut -c34- | sort -u | head -30
+          grep -nE "ERROR|Exception|font|Saved screenshot|screenshot" run.log | cut -c1-200 | head -30
           n=0; for f in run/screenshots/*.png; do n=$((n+1)); convert "$f" -quality 82 shot$n.jpg; echo SHOT_BEGIN $n; base64 -w 4000 shot$n.jpg; echo SHOT_END; done
           grep -q "PASSOU" ui.log && ! grep -q "FALHOU" ui.log || { grep -E "Exception|ERROR" run.log | head -30; echo "::error::teste do menu falhou"; exit 1; }
           echo "TESTE DE INICIALIZACAO OK"
