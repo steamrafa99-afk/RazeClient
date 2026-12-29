@@ -51,6 +51,15 @@ public final class Modules {
         hud("frametime", "Frame Time", "Tempo de quadro, 1% low e travadas.", 90, 140);
 
         add("togglesprint", "Toggle Sprint", Category.UTILITY, "Mantém a corrida ativada.");
+
+        hud("serveraddress", "Server Address", "Endereço do servidor atual.", 90, 16);
+        hud("watermark", "Watermark", "Nome do client e FPS.", 180, 4);
+        hud("saturation", "Saturation", "Saturação da fome.", 90, 28);
+        hud("speed", "Speed", "Sua velocidade horizontal em blocos por segundo.", 90, 40);
+        hud("itemcount", "Item Count", "Quantos itens iguais ao da sua mão você tem.", 90, 52);
+        hud("totemcounter", "Totem Counter", "Totens no inventário.", 90, 64);
+        hud("reach", "Reach Display", "Distância do seu último golpe.", 180, 16);
+        add("clearweather", "Clear Weather", Category.VISUALS, "Esconde chuva e trovoada só no seu cliente.");
     }
 
     private Module add(String id, String name, Category c, String description) {

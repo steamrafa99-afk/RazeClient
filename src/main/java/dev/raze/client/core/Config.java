@@ -46,6 +46,7 @@ public final class Config {
             JsonObject o = new JsonObject();
             o.addProperty("enabled", m.enabled);
             o.addProperty("key", m.key);
+            o.addProperty("favorite", m.favorite);
             o.addProperty("x", m.x);
             o.addProperty("y", m.y);
             o.addProperty("scale", m.scale);
@@ -82,6 +83,7 @@ public final class Config {
                 if (o == null) continue;
                 m.enabled = o.get("enabled").getAsBoolean();
                 m.key = o.get("key").getAsInt();
+                m.favorite = o.has("favorite") && o.get("favorite").getAsBoolean();
                 m.x = o.get("x").getAsDouble();
                 m.y = o.get("y").getAsDouble();
                 m.scale = Math.max(0.5, Math.min(3, o.get("scale").getAsDouble()));

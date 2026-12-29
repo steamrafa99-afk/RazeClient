@@ -37,7 +37,8 @@ public final class Features {
     static LivingEntity target;
     static long lastAttack;
     static int combo;
-    static double reach;
+    static double reach, speed;
+    private static double lastX, lastZ;
 
     private static final Set<String> heldKeys = new HashSet<>();
     private static boolean leftDown, rightDown, addedNightVision;
@@ -101,6 +102,13 @@ public final class Features {
         }
         if (mc.player == null) { target = null; combo = 0; addedNightVision = false; return; }
         keybinds(mc);
+        speed = Math.min(999, Math.hypot(mc.player.getX() - lastX, mc.player.getZ() - lastZ) * 20);
+        lastX = mc.player.getX();
+        lastZ = mc.player.getZ();
+        if (RazeClient.on("clearweather") && mc.world != null) {
+            mc.world.setRainGradient(0);
+            mc.world.setThunderGradient(0);
+        }
 
         if (RazeClient.on("togglesprint") && mc.currentScreen == null) mc.options.sprintKey.setPressed(true);
 

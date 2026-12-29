@@ -13,7 +13,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public final class Hud {
     public static void render(DrawContext g) {
@@ -77,6 +79,16 @@ public final class Hud {
                 }
                 return out.isEmpty() ? null : lines(g, mc, out);
             }
+            case "serveraddress": return lines(g, mc, List.of(mc.getCurrentServerEntry() == null ? "Um jogador" : mc.getCurrentServerEntry().address));
+            case "watermark": return lines(g, mc, cached(id, now, () -> List.of("RazeClient  " + mc.getCurrentFps() + " FPS")));
+            case "saturation": return lines(g, mc, List.of(String.format("Saturação %.1f", mc.player.getHungerManager().getSaturationLevel())));
+            case "speed": return lines(g, mc, cached(id, now, () -> List.of(String.format("%.1f blocos/s", Features.speed))));
+            case "itemcount": {
+                ItemStack held = mc.player.getMainHandStack();
+                return held.isEmpty() ? null : lines(g, mc, List.of(held.getName().getString() + " x" + count(mc, held.getItem())));
+            }
+            case "totemcounter": return lines(g, mc, List.of("Totens: " + count(mc, Items.TOTEM_OF_UNDYING)));
+            case "reach": return Features.target == null ? null : lines(g, mc, List.of(String.format("%.2f blocos", Features.reach)));
             case "combo": return Features.combo < 2 || now - Features.lastAttack > 3000 ? null : lines(g, mc, List.of(Features.combo + " combo"));
             case "target": {
                 if (Features.target == null) return null;
@@ -109,6 +121,14 @@ public final class Hud {
         }
     }
 
+    private static int count(MinecraftClient mc, Item item) {
+        int total = 0;
+        for (int i = 0; i < mc.player.getInventory().size(); i++) {
+            ItemStack s = mc.player.getInventory().getStack(i);
+            if (s.isOf(item)) total += s.getCount();
+        }
+        return total;
+    }
     private static int text() { return 0xFF000000 | RazeClient.CONFIG.look.current().text(); }
     private static int background() {
         Themes.Look l = RazeClient.CONFIG.look;
