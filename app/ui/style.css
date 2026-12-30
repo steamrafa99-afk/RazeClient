@@ -1,0 +1,51 @@
+@font-face { font-family: Poppins; font-weight: 300; src: url(poppins_light.ttf); }
+@font-face { font-family: Poppins; font-weight: 400; src: url(poppins_regular.ttf); }
+@font-face { font-family: Poppins; font-weight: 500; src: url(poppins_medium.ttf); }
+:root { --bg: #0c0c10; --panel: #15151b; --line: #23232c; --text: #eeeef3; --muted: #8e8e9a; --accent: #e5304a; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: flex; height: 100vh; overflow: hidden; background: var(--bg); color: var(--text); font: 14px/1.5 Poppins, system-ui, sans-serif; user-select: none; }
+aside { width: 230px; display: flex; flex-direction: column; padding: 22px 14px; background: #101015; border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 17px; padding: 0 8px 26px; }
+.brand img { width: 30px; height: 30px; }
+nav { display: flex; flex-direction: column; gap: 4px; }
+nav button { text-align: left; background: none; color: var(--muted); }
+nav button.active { background: var(--panel); color: var(--text); box-shadow: inset 3px 0 var(--accent); }
+.account { margin-top: auto; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.account small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
+main { flex: 1; overflow: auto; padding: 34px 40px; background: radial-gradient(900px 320px at 60% -120px, #3a121c, transparent); }
+.page { display: none; animation: in .25s ease; }
+.page.active { display: block; }
+@keyframes in { from { opacity: 0; transform: translateY(8px); } }
+h1 { font-weight: 300; font-size: 44px; line-height: 1.2; }
+h2 { font-weight: 500; font-size: 15px; margin: 26px 0 10px; }
+.sub { color: var(--muted); margin-bottom: 22px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+form { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+.row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+select, input[type=number], input[type=text] { font: inherit; color: var(--text); background: #0f0f14; border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; min-width: 130px; }
+input[type=text] { width: 100%; }
+input[type=range] { accent-color: var(--accent); }
+label b { color: var(--text); }
+small { color: var(--muted); }
+button { font: 500 13px Poppins, system-ui, sans-serif; color: var(--text); background: #22222b; border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer; transition: filter .15s, transform .1s; }
+button:hover { filter: brightness(1.2); }
+button:active { transform: scale(.97); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--accent); }
+.switch { position: relative; cursor: pointer; align-items: flex-start; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { display: block; width: 44px; height: 24px; margin: 8px 0; border-radius: 12px; background: #34343e; transition: background .18s; }
+.switch i::after { content: ""; display: block; width: 18px; height: 18px; margin: 3px; border-radius: 50%; background: #fff; transition: transform .18s; }
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(20px); }
+.switch input:focus-visible + i { outline: 2px solid #fff; }
+#progress { margin-top: 16px; }
+.bar { height: 6px; border-radius: 3px; background: #2a2a34; overflow: hidden; }
+#fill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+#list { display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; align-items: center; gap: 10px; }
+.item span { flex: 1; }
+pre { height: calc(100vh - 210px); overflow: auto; background: #08080b; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: 11px/1.5 Consolas, monospace; white-space: pre-wrap; user-select: text; }
+#toast { position: fixed; right: 20px; bottom: 20px; max-width: 420px; background: #1d1d25; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 16px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

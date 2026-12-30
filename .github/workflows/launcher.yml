@@ -1,0 +1,81 @@
+name: launcher
+on:
+  push:
+    branches: [launcher]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  motor-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do motor
+        run: cargo test -p razecore
+      - name: Instalar, corromper e reparar (1.21.1 + Fabric)
+        run: |
+          cargo build --release -p razecore
+          CLI=target/release/raze-cli
+          $CLI install jogo 1.21.1 --fabric
+          F=$(find jogo/libraries -name '*.jar' | grep fabric-loader | head -1); echo lixo > "$F"
+          $CLI install jogo 1.21.1 --fabric | tee repair.log
+          grep -q "baixados=1$" repair.log && echo "REPARO OK"
+      - name: Abrir o jogo em demo (1.21.1 e 1.21.11)
+        env:
+          ALSOFT_DRIVERS: 'null'
+          RAZE_SEGUNDOS: '100'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libgl1 imagemagick >/dev/null
+          for v in 1.21.1 1.21.11; do
+            xvfb-run -a -s "-screen 0 1280x720x24" bash -c "(sleep 80; import -window root $v.png) & target/release/raze-cli demo jogo $v --fabric" > $v.log 2>&1 || { tail -40 $v.log; exit 1; }
+            grep -E "Loading Minecraft|Setting user|Backend library|DEMO_VIVA|Sound engine" $v.log | head
+            grep -q DEMO_VIVA $v.log && ! grep -qE "Game crashed|Minecraft has crashed" $v.log
+            convert $v.png -resize 640x -quality 70 s.jpg; echo SHOT_BEGIN $v; base64 -w 4000 s.jpg; echo SHOT_END
+          done
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes do motor
+        run: cargo test -p razecore
+      - name: Gerar o executável e o instalador
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Instalar e abrir o jogo em demo no Windows
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAZE_SEGUNDOS: '120'
+          ALSOFT_DRIVERS: 'null'
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          cargo build --release -p razecore
+          CLI=target/release/raze-cli.exe
+          $CLI install jogo 1.21.1 --fabric
+          # o servidor do GitHub não tem placa de vídeo: OpenGL por software só para o teste
+          gh release download -R pal1000/mesa-dist-win -p '*release-msvc.7z' -O mesa.7z
+          7z x -omesa mesa.7z >/dev/null
+          for d in jogo/runtime/*/bin; do cp mesa/x64/opengl32.dll mesa/x64/libgallium_wgl.dll "$d/"; done
+          $CLI demo jogo 1.21.1 --fabric > demo.log 2>&1 || { tail -40 demo.log; exit 1; }
+          grep -E "Loading Minecraft|Setting user|Backend library|DEMO_VIVA" demo.log | head
+          grep -q DEMO_VIVA demo.log
+      - name: Abrir o launcher e fotografar a janela
+        shell: pwsh
+        run: |
+          $p = Start-Process target/release/RazeClient.exe -PassThru
+          Start-Sleep 25
+          if ($p.HasExited) { throw "o launcher fechou sozinho" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $img.Save("$PWD/janela.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          Stop-Process $p
+          "SHOT_BEGIN janela"; [Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD/janela.jpg")) -split '(.{4000})' | ? { $_ }; "SHOT_END"
+          Get-Item target/release/RazeClient.exe, target/release/bundle/nsis/*.exe | % { "{0} {1:N1} MB" -f $_.Name, ($_.Length/1MB) }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RazeClient-launcher-windows
+          path: |
+            target/release/RazeClient.exe
+            target/release/bundle/nsis/*.exe
